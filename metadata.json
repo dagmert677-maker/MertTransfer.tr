@@ -1,0 +1,6 @@
+{
+  "name": "MertTransfer.tr",
+  "description": "Futbol transfer söylentileri, piyasa değerleri ve detaylı oyuncu istatistikleri. Favori oyuncularınız ve kulüpleriniz için gerçek zamanlı bildirimler alın.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

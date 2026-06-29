@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MertTransfer.tr | Futbol Transfer Pazarı, Söylentiler & İstatistikler</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        pitchBg: '#0A0F0D',
+                        cardDark: '#141C18',
+                        pitchGreen: '#00E676',
+                        pitchGreenDark: '#00C853',
+                        pitchBorder: '#223028',
+                        softWhite: '#E3EAE5',
+                        amberAlert: '#FFFFAB00',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for premium look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0A0F0D;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #223028;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00E676;
+        }
+        /* Football Pitch Atmospheric Background lines */
+        .pitch-overlay {
+            background-image: 
+                linear-gradient(rgba(34, 48, 40, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34, 48, 40, 0.15) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+<body class="bg-pitchBg text-softWhite font-sans min-h-screen flex flex-col relative pitch-overlay select-none">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-50 bg-[#0A0F0D]/95 backdrop-blur-md border-b border-pitchBorder">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('rumors')">
+                <div class="w-10 h-10 rounded-full bg-pitchGreen flex items-center justify-center shadow-[0_0_15px_rgba(0,230,118,0.4)]">
+                    <i class="fa-solid fa-soccer-ball text-pitchBg text-xl animate-spin-slow"></i>
+                </div>
+                <span class="text-2xl font-black tracking-tight text-white flex">
+                    MertTransfer<span class="text-pitchGreen">.tr</span>
+                </span>
+            </div>
+
+            <!-- Global Stats Ribbon (Simulated live tickers) -->
+            <div class="hidden lg:flex items-center space-x-6 text-xs text-gray-400">
+                <span><i class="fa-solid fa-fire text-red-500 mr-1"></i> Söylentiler: <strong class="text-white" id="total-rumors-count">5</strong></span>
+                <span><i class="fa-solid fa-users text-pitchGreen mr-1"></i> Veritabanı: <strong class="text-white">10 Oyuncu</strong></span>
+                <span><i class="fa-solid fa-bolt text-yellow-400 mr-1"></i> En Değerli: <strong class="text-white">Haaland (€200M)</strong></span>
+            </div>
+
+            <!-- Action Area: Notifications & Theme info -->
+            <div class="flex items-center space-x-4">
+                <!-- Notifications Bell -->
+                <div class="relative">
+                    <button id="notification-bell-btn" class="w-10 h-10 rounded-xl bg-cardDark border border-pitchBorder hover:border-pitchGreen hover:text-pitchGreen transition flex items-center justify-center relative">
+                        <i class="fa-regular fa-bell text-lg"></i>
+                        <span id="notification-badge" class="absolute -top-1 -right-1 w-5 h-5 bg-red-600 rounded-full text-[10px] font-bold text-white flex items-center justify-center shadow-lg">2</span>
+                    </button>
+
+                    <!-- Notifications Dropdown Panel -->
+                    <div id="notifications-panel" class="hidden absolute right-0 mt-3 w-80 sm:w-96 bg-cardDark border border-pitchBorder rounded-2xl p-4 shadow-2xl z-50">
+                        <div class="flex items-center justify-between pb-3 border-b border-pitchBorder">
+                            <h4 class="font-bold text-sm text-pitchGreen flex items-center">
+                                <i class="fa-solid fa-bell-ring mr-2"></i> Canlı Bildirimler & Gelişmeler
+                            </h4>
+                            <button onclick="clearNotifications()" class="text-[11px] text-red-400 hover:text-red-300 font-semibold">Tümünü Sil</button>
+                        </div>
+                        <div id="notifications-list" class="mt-3 space-y-3 max-h-64 overflow-y-auto pr-1">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Web Simulator Status Badge -->
+                <div class="hidden sm:flex items-center space-x-2 bg-pitchGreen/10 border border-pitchGreen/30 px-3 py-1.5 rounded-xl">
+                    <span class="w-2 h-2 rounded-full bg-pitchGreen animate-ping"></span>
+                    <span class="text-xs font-semibold text-pitchGreen">MertTransfer Canlı</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTENT GRID -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- LEFT PANEL: TABS & FILTERS -->
+        <section class="lg:col-span-3 flex flex-col space-y-6">
+            <!-- Navigation Tabs Menu -->
+            <div class="bg-cardDark border border-pitchBorder rounded-2xl p-4 space-y-1">
+                <p class="text-[11px] font-bold text-gray-500 uppercase tracking-widest px-3 mb-2">Menü</p>
+                
+                <button onclick="switchTab('rumors')" id="tab-btn-rumors" class="w-full flex items-center justify-between px-4 py-3 rounded-xl transition font-medium text-sm group bg-pitchGreen text-pitchBg shadow-[0_4px_12px_rgba(0,230,118,0.2)]">
+                    <span class="flex items-center"><i class="fa-solid fa-chart-line mr-3 text-lg"></i> Transfer Söylentileri</span>
+                    <span class="bg-pitchBg/10 text-xs px-2 py-0.5 rounded-full font-bold" id="rumor-badge-count">5</span>
+                </button>
+
+                <button onclick="switchTab('players')" id="tab-btn-players" class="w-full flex items-center justify-between px-4 py-3 rounded-xl transition font-medium text-sm text-gray-400 hover:text-softWhite hover:bg-pitchBorder">
+                    <span class="flex items-center"><i class="fa-solid fa-users mr-3 text-lg text-gray-400 group-hover:text-pitchGreen"></i> Oyuncu Veritabanı</span>
+                </button>
+
+                <button onclick="switchTab('favorites')" id="tab-btn-favorites" class="w-full flex items-center justify-between px-4 py-3 rounded-xl transition font-medium text-sm text-gray-400 hover:text-softWhite hover:bg-pitchBorder">
+                    <span class="flex items-center"><i class="fa-solid fa-star mr-3 text-lg text-gray-400 group-hover:text-pitchGreen"></i> Favori Takibim</span>
+                    <span class="bg-pitchBorder text-gray-400 text-xs px-2 py-0.5 rounded-full font-bold" id="fav-badge-count">0</span>
+                </button>
+            </div>
+
+            <!-- Real-time Filter System for players/rumors -->
+            <div id="filter-widget" class="bg-cardDark border border-pitchBorder rounded-2xl p-4 space-y-4">
+                <p class="text-[11px] font-bold text-gray-500 uppercase tracking-widest flex items-center justify-between">
+                    <span>Filtreler & Arama</span>
+                    <i class="fa-solid fa-sliders text-pitchGreen"></i>
+                </p>
+
+                <!-- Custom Position Selector -->
+                <div class="space-y-2">
+                    <label class="text-xs text-gray-400 font-medium">Mevki Seçin</label>
+                    <select id="position-filter" onchange="applyFilters()" class="w-full bg-[#0A0F0D] border border-pitchBorder rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-pitchGreen">
+                        <option value="Tümü">Tümü</option>
+                        <option value="Santrafor">Santrafor</option>
+                        <option value="On Numara">On Numara</option>
+                        <option value="Merkez Orta Saha">Merkez Orta Saha</option>
+                        <option value="Sağ Kanat">Sağ Kanat</option>
+                        <option value="Sol Kanat">Sol Kanat</option>
+                    </select>
+                </div>
+
+                <!-- Text Search -->
+                <div class="space-y-2">
+                    <label class="text-xs text-gray-400 font-medium font-sans">Oyuncu / Kulüp Ara</label>
+                    <div class="relative">
+                        <input type="text" id="text-search" oninput="applyFilters()" placeholder="Örn: Victor Osimhen..." class="w-full bg-[#0A0F0D] border border-pitchBorder rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-pitchGreen">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-gray-500 text-sm"></i>
+                    </div>
+                </div>
+
+                <!-- Add New Rumor Button -->
+                <button onclick="openAddRumorModal()" class="w-full py-3 bg-pitchGreen/10 border border-pitchGreen/40 hover:bg-pitchGreen/20 text-pitchGreen font-bold text-sm rounded-xl transition flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span>Yeni Söylenti Paylaş</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- MIDDLE CONTENT AREA -->
+        <section class="lg:col-span-9 space-y-6">
+            
+            <!-- Dynamic Alert Box -->
+            <div class="bg-gradient-to-r from-pitchGreen/15 to-transparent border-l-4 border-pitchGreen p-4 rounded-r-2xl flex items-start space-x-4">
+                <div class="text-pitchGreen text-2xl mt-0.5">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white text-sm">Yapay Zeka Destekli Scout Analizi Yayında!</h3>
+                    <p class="text-xs text-gray-400 mt-1">İlgilendiğiniz söylentinin altındaki <strong class="text-pitchGreen">AI Scout Analizi</strong> butonuna tıklayarak taktiksel uyum, bonservis makuliyeti ve şef scout tavsiyesini içeren detaylı raporları anında oluşturun!</p>
+                </div>
+            </div>
+
+            <!-- TABS CONTENT CONTAINER -->
+            <div id="tab-content-area" class="space-y-6">
+                <!-- Content will be dynamically rendered here -->
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ADD RUMOR MODAL -->
+    <div id="add-rumor-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-cardDark border border-pitchBorder w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-5 animate-in fade-in duration-200">
+            <div class="flex items-center justify-between border-b border-pitchBorder pb-4">
+                <h3 class="text-lg font-bold text-white flex items-center">
+                    <i class="fa-solid fa-bullhorn text-pitchGreen mr-2"></i> Yeni Transfer Fısıltısı Ekle
+                </h3>
+                <button onclick="closeAddRumorModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-times text-lg"></i></button>
+            </div>
+            
+            <form id="add-rumor-form" onsubmit="handleNewRumorSubmit(event)" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-xs text-gray-400">Oyuncu Adı</label>
+                        <input type="text" required id="form-player" class="w-full bg-[#0A0F0D] border border-pitchBorder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-pitchGreen">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs text-gray-400">Tahmini Bonservis</label>
+                        <input type="text" required id="form-fee" placeholder="Örn: €25.00m veya Kiralık" class="w-full bg-[#0A0F0D] border border-pitchBorder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-pitchGreen">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-xs text-gray-400">Mevcut Kulübü</label>
+                        <input type="text" required id="form-from" class="w-full bg-[#0A0F0D] border border-pitchBorder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-pitchGreen">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs text-gray-400">İlişkilendirilen Kulüp</label>
+                        <input type="text" required id="form-to" class="w-full bg-[#0A0F0D] border border-pitchBorder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-pitchGreen">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-xs text-gray-400">Haber Kaynağı</label>
+                        <input type="text" required id="form-source" placeholder="Örn: Fabrizio Romano, Sky Sports" class="w-full bg-[#0A0F0D] border border-pitchBorder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-pitchGreen">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs text-gray-400">İhtimal Derecesi (%)</label>
+                        <input type="number" required min="1" max="100" id="form-likelihood" value="50" class="w-full bg-[#0A0F0D] border border-pitchBorder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-pitchGreen">
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs text-gray-400">Açıklama / Detaylar</label>
+                    <textarea required id="form-description" rows="3" placeholder="Transfer detaylarını buraya giriniz..." class="w-full bg-[#0A0F0D] border border-pitchBorder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-pitchGreen"></textarea>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t border-pitchBorder">
+                    <button type="button" onclick="closeAddRumorModal()" class="px-4 py-2 bg-pitchBorder text-gray-300 rounded-xl hover:bg-[#2c3e34] transition text-sm">İptal</button>
+                    <button type="submit" class="px-5 py-2 bg-pitchGreen text-pitchBg font-bold rounded-xl hover:bg-pitchGreenDark transition text-sm">Söylenti Yayınla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PLAYER PROFILE & AI SCOUT REPORT DIALOG -->
+    <div id="player-detail-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-cardDark border border-pitchBorder w-full max-w-2xl rounded-2xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-6 animate-in fade-in duration-200">
+            <!-- Header -->
+            <div class="flex items-center justify-between border-b border-pitchBorder pb-4">
+                <span class="text-xs font-bold text-pitchGreen uppercase tracking-wider bg-pitchGreen/10 px-3 py-1 rounded-full"><i class="fa-solid fa-id-card mr-1"></i> Detaylı Oyuncu Analiz Kartı</span>
+                <div class="flex items-center space-x-4">
+                    <button id="detail-favorite-btn" class="text-gray-400 hover:text-yellow-400 text-lg transition"><i class="fa-regular fa-star"></i></button>
+                    <button onclick="closePlayerDetail()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-times text-lg"></i></button>
+                </div>
+            </div>
+
+            <!-- Profile Overview Header -->
+            <div class="flex items-center space-x-5 bg-pitchBg p-4 rounded-xl border border-pitchBorder">
+                <div id="detail-club-avatar" class="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-black text-white shadow-lg">
+                    <!-- Dynamic -->
+                </div>
+                <div>
+                    <h2 id="detail-name" class="text-2xl font-extrabold text-white">Victor Osimhen</h2>
+                    <p class="text-sm text-gray-400"><span id="detail-position">Santrafor</span> • <span id="detail-club" class="text-pitchGreen font-bold">Galatasaray</span></p>
+                </div>
+                <div class="ml-auto text-right">
+                    <div id="detail-market-value" class="text-xl font-black text-pitchGreen bg-pitchGreen/10 border border-pitchGreen/30 px-3 py-1.5 rounded-xl">
+                        €110.00m
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Season Statistics -->
+            <div class="space-y-3">
+                <h4 class="font-bold text-sm text-gray-400 uppercase tracking-widest"><i class="fa-solid fa-futbol mr-2 text-pitchGreen"></i> Sezon Performans Verileri</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-[#0A0F0D] border border-pitchBorder p-3 rounded-xl text-center">
+                        <p class="text-[10px] text-gray-500 font-bold uppercase">Yaş / Uyruk</p>
+                        <p id="detail-age-nat" class="text-sm font-extrabold text-white mt-1">27 / Nijerya</p>
+                    </div>
+                    <div class="bg-[#0A0F0D] border border-pitchBorder p-3 rounded-xl text-center">
+                        <p class="text-[10px] text-gray-500 font-bold uppercase">Maç / Derece</p>
+                        <p id="detail-matches" class="text-sm font-extrabold text-white mt-1">22 Maç (9.0/10)</p>
+                    </div>
+                    <div class="bg-[#0A0F0D] border border-pitchBorder p-3 rounded-xl text-center">
+                        <p class="text-[10px] text-gray-500 font-bold uppercase">Gol / Asist</p>
+                        <p id="detail-goals-assists" class="text-sm font-extrabold text-white mt-1">18 Gol - 5 Asist</p>
+                    </div>
+                    <div class="bg-[#0A0F0D] border border-pitchBorder p-3 rounded-xl text-center">
+                        <p class="text-[10px] text-gray-500 font-bold uppercase">Sözleşme Sonu</p>
+                        <p id="detail-contract" class="text-sm font-extrabold text-white mt-1">2026</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transfer Rumors Associated with this player -->
+            <div class="space-y-3">
+                <h4 class="font-bold text-sm text-gray-400 uppercase tracking-widest"><i class="fa-solid fa-shuffle mr-2 text-pitchGreen"></i> Bu Oyuncuyla İlgili Güncel Söylentiler</h4>
+                <div id="detail-rumors-container" class="space-y-3">
+                    <!-- Dynamic -->
+                </div>
+            </div>
+
+            <!-- AI Scout Report Section -->
+            <div id="ai-report-box" class="hidden bg-[#1B2A22]/40 border border-pitchGreen/30 rounded-xl p-4 space-y-3">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-pitchGreen"></i>
+                    <h4 class="font-bold text-sm text-pitchGreen">MertTransfer AI Scout Şefi Analiz Raporu</h4>
+                </div>
+                <div id="ai-report-content" class="text-xs text-gray-300 leading-relaxed whitespace-pre-line space-y-2">
+                    <!-- Injected AI Analysis -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-[#060908] border-t border-pitchBorder py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-gray-500 space-y-2">
+            <p>&copy; 2026 MertTransfer.tr - Tüm Hakları Saklıdır.</p>
+            <p>Kulüp logoları, piyasa değerleri ve futbolcu verileri simüle edilmiş profesyonel scout veritabanıdır.</p>
+        </div>
+    </footer>
+
+    <!-- CORE JAVASCRIPT LOGIC -->
+    <script>
+        // Real-Time Local Storage Database Simulation
+        let db = {
+            players: [
+                { id: "p1", name: "Victor Osimhen", age: 27, position: "Santrafor", currentClub: "Galatasaray", nationality: "Nijerya", marketValue: "€110.00m", marketValueAmount: 110.0, goals: 18, assists: 5, matchesPlayed: 22, contractUntil: "2026", rating: 9.0, clubColor: "#E65100", isFavorite: false },
+                { id: "p2", name: "Mauro Icardi", age: 33, position: "Santrafor", currentClub: "Galatasaray", nationality: "Arjantin", marketValue: "€15.00m", marketValueAmount: 15.0, goals: 16, assists: 6, matchesPlayed: 25, contractUntil: "2026", rating: 8.8, clubColor: "#E65100", isFavorite: false },
+                { id: "p3", name: "Edin Dzeko", age: 40, position: "Santrafor", currentClub: "Fenerbahçe", nationality: "Bosna Hersek", marketValue: "€3.50m", marketValueAmount: 3.5, goals: 14, assists: 4, matchesPlayed: 24, contractUntil: "2025", rating: 8.2, clubColor: "#0D47A1", isFavorite: false },
+                { id: "p4", name: "Sebastian Szymański", age: 27, position: "On Numara", currentClub: "Fenerbahçe", nationality: "Polonya", marketValue: "€19.00m", marketValueAmount: 19.0, goals: 8, assists: 12, matchesPlayed: 28, contractUntil: "2027", rating: 8.4, clubColor: "#0D47A1", isFavorite: false },
+                { id: "p5", name: "Gedson Fernandes", age: 27, position: "Merkez Orta Saha", currentClub: "Beşiktaş", nationality: "Portekiz", marketValue: "€17.00m", marketValueAmount: 17.0, goals: 6, assists: 8, matchesPlayed: 26, contractUntil: "2027", rating: 8.5, clubColor: "#212121", isFavorite: false },
+                { id: "p6", name: "Rafa Silva", age: 33, position: "On Numara", currentClub: "Beşiktaş", nationality: "Portekiz", marketValue: "€14.00m", marketValueAmount: 14.0, goals: 12, assists: 10, matchesPlayed: 27, contractUntil: "2026", rating: 8.7, clubColor: "#212121", isFavorite: false },
+                { id: "p7", name: "Barış Alper Yılmaz", age: 26, position: "Sağ Kanat", currentClub: "Galatasaray", nationality: "Türkiye", marketValue: "€21.00m", marketValueAmount: 21.0, goals: 9, assists: 7, matchesPlayed: 30, contractUntil: "2027", rating: 8.6, clubColor: "#E65100", isFavorite: false },
+                { id: "p8", name: "Arda Güler", age: 21, position: "On Numara", currentClub: "Real Madrid", nationality: "Türkiye", marketValue: "€45.00m", marketValueAmount: 45.0, goals: 6, assists: 4, matchesPlayed: 15, contractUntil: "2029", rating: 8.9, clubColor: "#757575", isFavorite: false },
+                { id: "p9", name: "Erling Haaland", age: 25, position: "Santrafor", currentClub: "Manchester City", nationality: "Norveç", marketValue: "€200.00m", marketValueAmount: 200.0, goals: 36, assists: 6, matchesPlayed: 34, contractUntil: "2027", rating: 9.4, clubColor: "#00B0FF", isFavorite: false },
+                { id: "p10", name: "Kylian Mbappé", age: 27, position: "Sol Kanat", currentClub: "Real Madrid", nationality: "Fransa", marketValue: "€180.00m", marketValueAmount: 180.0, goals: 28, assists: 8, matchesPlayed: 32, contractUntil: "2029", rating: 9.3, clubColor: "#757575", isFavorite: false }
+            ],
+            rumors: [
+                { id: "r1", playerName: "Victor Osimhen", playerId: "p1", fromClub: "Galatasaray", toClub: "Chelsea", estimatedFee: "€75.00m", likelihood: 85, description: "Chelsea, Osimhen transferini bitirmek için Napoli ve Galatasaray ile son pazarlıkları yürütüyor. Oyuncu Londra'ya gitmeye oldukça sıcak bakıyor.", source: "Fabrizio Romano", upvotes: 342, downvotes: 12, dateStr: "Bugün, 14:30", isHot: true },
+                { id: "r2", playerName: "Arda Güler", playerId: "p8", fromClub: "Real Madrid", toClub: "Bayer Leverkusen", estimatedFee: "Kiralık", likelihood: 65, description: "Xabi Alonso, Arda Güler'i kadrosunda görmek istiyor. Real Madrid yönetimi, oyuncunun gelişim göstermesi için kiralama formülünü değerlendiriyor.", source: "Sky Sports", upvotes: 211, downvotes: 24, dateStr: "Bugün, 11:15", isHot: true },
+                { id: "r3", playerName: "Barış Alper Yılmaz", playerId: "p7", fromClub: "Galatasaray", toClub: "Arsenal", estimatedFee: "€35.00m", likelihood: 50, description: "Arsenal gözlemcileri Barış Alper'i son lig maçlarında canlı izledi. Arteta'nın fiziksel gücü ve çalışkanlığı sebebiyle oyuncuyu rotasyona dahil etmek istediği belirtiliyor.", source: "The Athletic", upvotes: 180, downvotes: 15, dateStr: "Dün, 18:45", isHot: false },
+                { id: "r4", playerName: "Mauro Icardi", playerId: "p2", fromClub: "Galatasaray", toClub: "River Plate", estimatedFee: "€12.00m", likelihood: 35, description: "Arjantin basınında çıkan iddialara göre Icardi, ailevi nedenlerden dolayı ülkesine dönmeyi planlıyor. Ancak Galatasaray yönetimi oyuncuyu elden çıkarmayı düşünmüyor.", source: "Ole", upvotes: 95, downvotes: 140, dateStr: "Dün, 12:00", isHot: false },
+                { id: "r5", playerName: "Erling Haaland", playerId: "p9", fromClub: "Manchester City", toClub: "Barcelona", estimatedFee: "€175.00m", likelihood: 20, description: "Laporta'nın gelecek seçimler öncesinde büyük bir transfer hamlesi olarak Haaland'ı düşündüğü öne sürüldü. Katalan ekibinin finansal durumu bu transferi zorlaştırıyor.", source: "Mundo Deportivo", upvotes: 78, downvotes: 190, dateStr: "2 gün önce", isHot: false }
+            ],
+            notifications: [
+                { id: 1, title: "MertTransfer.tr'ye Hoş Geldiniz!", message: "Futbol transfer piyasasının kalbi burada atıyor. Söylentileri oylayabilir, favorilerinizi ekleyebilir ve AI Transfer Analistimizi kullanabilirsiniz.", timestamp: Date.now() - 500000 },
+                { id: 2, title: "Yıldız Oyuncu Takibi", message: "Victor Osimhen ve Arda Güler transfer söylentileri şu anda piyasayı kasıp kavuruyor! Detaylar için Söylentiler sekmesine göz atın.", timestamp: Date.now() - 1200000 }
+            ]
+        };
+
+        // Current Active Tab
+        let activeTab = "rumors";
+
+        // Initialize App
+        window.onload = function() {
+            // Load from localStorage if exists
+            const savedData = localStorage.getItem("mert_transfer_db_v1");
+            if (savedData) {
+                db = JSON.parse(savedData);
+            }
+            renderNotifications();
+            renderActiveTab();
+            updateGlobalBadges();
+
+            // Toggle notifications dropdown view listener
+            const notifBtn = document.getElementById("notification-bell-btn");
+            const notifPanel = document.getElementById("notifications-panel");
+            notifBtn.addEventListener("click", function(e) {
+                e.stopPropagation();
+                notifPanel.classList.toggle("hidden");
+                // Reset count badge when opened
+                document.getElementById("notification-badge").classList.add("hidden");
+            });
+
+            document.addEventListener("click", function() {
+                notifPanel.classList.add("hidden");
+            });
+        };
+
+        function saveDb() {
+            localStorage.setItem("mert_transfer_db_v1", JSON.stringify(db));
+            updateGlobalBadges();
+        }
+
+        function updateGlobalBadges() {
+            document.getElementById("total-rumors-count").innerText = db.rumors.length;
+            document.getElementById("rumor-badge-count").innerText = db.rumors.length;
+            document.getElementById("fav-badge-count").innerText = db.players.filter(p => p.isFavorite).length;
+        }
+
+        function switchTab(tabId) {
+            activeTab = tabId;
+            const tabs = ['rumors', 'players', 'favorites'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tabId) {
+                    btn.className = "w-full flex items-center justify-between px-4 py-3 rounded-xl transition font-medium text-sm group bg-pitchGreen text-pitchBg shadow-[0_4px_12px_rgba(0,230,118,0.2)]";
+                } else {
+                    btn.className = "w-full flex items-center justify-between px-4 py-3 rounded-xl transition font-medium text-sm text-gray-400 hover:text-softWhite hover:bg-pitchBorder";
+                }
+            });
+            renderActiveTab();
+        }
+
+        // Search & Filters state
+        function getFilteredPlayers() {
+            const query = document.getElementById("text-search").value.toLowerCase();
+            const posFilter = document.getElementById("position-filter").value;
+
+            return db.players.filter(player => {
+                const matchesQuery = player.name.toLowerCase().includes(query) || 
+                                     player.currentClub.toLowerCase().includes(query) ||
+                                     player.nationality.toLowerCase().includes(query);
+                const matchesPos = posFilter === "Tümü" || player.position === posFilter;
+                return matchesQuery && matchesPos;
+            });
+        }
+
+        function getFilteredRumors() {
+            const query = document.getElementById("text-search").value.toLowerCase();
+            const posFilter = document.getElementById("position-filter").value;
+
+            return db.rumors.filter(rumor => {
+                const playerObj = db.players.find(p => p.id === rumor.playerId) || { position: "Bilinmiyor" };
+                const matchesQuery = rumor.playerName.toLowerCase().includes(query) ||
+                                     rumor.fromClub.toLowerCase().includes(query) ||
+                                     rumor.toClub.toLowerCase().includes(query);
+                const matchesPos = posFilter === "Tümü" || playerObj.position === posFilter;
+                return matchesQuery && matchesPos;
+            });
+        }
+
+        function applyFilters() {
+            renderActiveTab();
+        }
+
+        function renderActiveTab() {
+            const contentArea = document.getElementById("tab-content-area");
+            contentArea.innerHTML = "";
+
+            if (activeTab === "rumors") {
+                const filteredRumors = getFilteredRumors();
+                if (filteredRumors.length === 0) {
+                    contentArea.innerHTML = `
+                        <div class="text-center py-16 space-y-4">
+                            <i class="fa-solid fa-folder-open text-gray-600 text-5xl"></i>
+                            <p class="text-gray-400">Aranan kriterlerde transfer söylentisi bulunamadı.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                filteredRumors.forEach(rumor => {
+                    const likelihoodColor = rumor.likelihood >= 75 ? 'text-pitchGreen' : (rumor.likelihood >= 45 ? 'text-yellow-400' : 'text-red-500');
+                    const progressColor = rumor.likelihood >= 75 ? 'bg-pitchGreen' : (rumor.likelihood >= 45 ? 'bg-yellow-400' : 'bg-red-500');
+                    const hotBadge = rumor.isHot ? `<span class="bg-red-600 text-white font-bold text-[9px] px-2 py-0.5 rounded uppercase">SICAK GELİŞME</span>` : '';
+
+                    contentArea.innerHTML += `
+                        <div class="bg-cardDark border border-pitchBorder rounded-2xl p-6 space-y-5 transition duration-300 hover:border-pitchGreen/30 relative">
+                            <!-- Header -->
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-gray-500 font-semibold"><i class="fa-solid fa-newspaper mr-1.5 text-pitchGreen"></i> Kaynak: ${rumor.source}</span>
+                                <div class="flex items-center space-x-2">
+                                    ${hotBadge}
+                                    <span class="text-xs text-gray-500">${rumor.dateStr}</span>
+                                </div>
+                            </div>
+
+                            <!-- Transfer Info Row -->
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                <div class="space-y-1">
+                                    <h3 class="text-xl font-extrabold text-white hover:text-pitchGreen cursor-pointer transition" onclick="openPlayerDetail('${rumor.playerId}')">${rumor.playerName}</h3>
+                                    <p class="text-sm flex items-center text-gray-300">
+                                        ${rumor.fromClub} 
+                                        <i class="fa-solid fa-arrow-right text-pitchGreen mx-2 text-xs"></i> 
+                                        <strong class="text-pitchGreen">${rumor.toClub}</strong>
+                                    </p>
+                                </div>
+                                <div class="bg-pitchBorder px-4 py-2 rounded-xl text-center self-start sm:self-center">
+                                    <span class="text-pitchGreen font-extrabold text-sm">${rumor.estimatedFee}</span>
+                                </div>
+                            </div>
+
+                            <!-- Description -->
+                            <p class="text-sm text-gray-400 leading-relaxed">${rumor.description}</p>
+
+                            <!-- Likelihood slider progress -->
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-gray-500">Gerçekleşme İhtimali</span>
+                                    <strong class="${likelihoodColor}">%${rumor.likelihood}</strong>
+                                </div>
+                                <div class="w-full h-2 bg-pitchBg rounded-full overflow-hidden">
+                                    <div class="h-full ${progressColor} rounded-full" style="width: ${rumor.likelihood}%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Border spacer -->
+                            <div class="border-t border-pitchBorder pt-4 flex flex-wrap items-center justify-between gap-4">
+                                <!-- Voting -->
+                                <div class="flex items-center space-x-6">
+                                    <button onclick="voteRumor('${rumor.id}', 'up')" class="flex items-center space-x-1.5 text-gray-400 hover:text-pitchGreen transition">
+                                        <i class="fa-regular fa-thumbs-up"></i>
+                                        <span class="text-xs font-bold text-pitchGreen">${rumor.upvotes}</span>
+                                    </button>
+                                    <button onclick="voteRumor('${rumor.id}', 'down')" class="flex items-center space-x-1.5 text-gray-400 hover:text-red-500 transition">
+                                        <i class="fa-regular fa-thumbs-down"></i>
+                                        <span class="text-xs font-bold text-red-500">${rumor.downvotes}</span>
+                                    </button>
+                                </div>
+
+                                <!-- AI Scout Report CTA -->
+                                <button onclick="triggerAiScoutOnRumor('${rumor.id}')" class="px-4 py-2 rounded-xl bg-pitchGreen/10 hover:bg-pitchGreen/20 border border-pitchGreen/40 text-pitchGreen text-xs font-bold transition flex items-center space-x-2">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+                                    <span>AI Scout Analizi</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+            } else if (activeTab === "players") {
+                const filteredPlayers = getFilteredPlayers();
+                if (filteredPlayers.length === 0) {
+                    contentArea.innerHTML = `
+                        <div class="text-center py-16 space-y-4">
+                            <i class="fa-solid fa-user-slash text-gray-600 text-5xl"></i>
+                            <p class="text-gray-400">Aranan kriterlerde kayıtlı futbolcu bulunamadı.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                filteredPlayers.forEach(player => {
+                    const favIconClass = player.isFavorite ? 'fa-solid text-yellow-400' : 'fa-regular text-gray-500 hover:text-yellow-400';
+                    contentArea.innerHTML += `
+                        <div class="bg-cardDark border border-pitchBorder rounded-xl p-4 flex items-center justify-between gap-4 transition hover:border-pitchGreen/20">
+                            <!-- Player Info Box -->
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 rounded-full flex items-center justify-center font-extrabold text-white text-lg shadow-md" style="background-color: ${player.clubColor}">
+                                    ${player.name.charAt(0)}
+                                </div>
+                                <div class="space-y-0.5">
+                                    <div class="flex items-center space-x-2">
+                                        <h4 class="font-extrabold text-white text-base hover:text-pitchGreen cursor-pointer" onclick="openPlayerDetail('${player.id}')">${player.name}</h4>
+                                        <button onclick="toggleFavoritePlayer('${player.id}')" class="focus:outline-none transition"><i class="${favIconClass} fa-star text-xs"></i></button>
+                                    </div>
+                                    <p class="text-xs text-gray-400">${player.position} <span class="mx-1.5">•</span> <strong class="text-pitchGreen">${player.currentClub}</strong></p>
+                                </div>
+                            </div>
+
+                            <!-- Performance Score Stats -->
+                            <div class="hidden sm:flex flex-col text-right space-y-0.5">
+                                <span class="text-xs text-yellow-400 font-bold"><i class="fa-solid fa-star mr-1"></i> Derecelendirme: ${player.rating}</span>
+                                <span class="text-[10px] text-gray-500 font-bold uppercase">${player.goals} Gol • ${player.assists} Asist</span>
+                            </div>
+
+                            <!-- Market Value Badge -->
+                            <div class="bg-pitchGreen/10 border border-pitchGreen/30 px-3 py-1.5 rounded-lg text-center">
+                                <span class="text-pitchGreen text-xs font-black uppercase tracking-tight">${player.marketValue}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+
+            } else if (activeTab === "favorites") {
+                const favorites = db.players.filter(p => p.isFavorite);
+                if (favorites.length === 0) {
+                    contentArea.innerHTML = `
+                        <div class="text-center py-16 space-y-4 bg-cardDark border border-pitchBorder rounded-2xl p-8">
+                            <i class="fa-solid fa-star text-gray-600 text-5xl"></i>
+                            <h4 class="text-white font-bold">Takip listeniz boş.</h4>
+                            <p class="text-gray-400 text-sm max-w-sm mx-auto">Oyuncu sekmesindeki futbolcuların yanındaki yıldız simgesine dokunarak favori listenizi genişletin. Onlarla ilgili söylentiler doğrudan alarmlarda görünecektir.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                contentArea.innerHTML = `
+                    <div class="bg-cardDark border border-pitchBorder rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-bell-on text-pitchGreen text-lg"></i>
+                            <h4 class="text-sm font-bold text-white">Favori Alarm Ayarlarınız Etkin</h4>
+                        </div>
+                        <p class="text-xs text-gray-400 leading-relaxed">Favori listenizdeki her oyuncu için yeni bir söylenti yayınlandığında sağ üstteki bildirim merkezinize gerçek zamanlı anlık bildirim düşer.</p>
+                    </div>
+                `;
+
+                favorites.forEach(player => {
+                    contentArea.innerHTML += `
+                        <div class="bg-cardDark border border-pitchBorder rounded-xl p-4 flex items-center justify-between gap-4 transition hover:border-pitchGreen/20">
+                            <!-- Player Info Box -->
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 rounded-full flex items-center justify-center font-extrabold text-white text-lg shadow-md" style="background-color: ${player.clubColor}">
+                                    ${player.name.charAt(0)}
+                                </div>
+                                <div class="space-y-0.5">
+                                    <div class="flex items-center space-x-2">
+                                        <h4 class="font-extrabold text-white text-base hover:text-pitchGreen cursor-pointer" onclick="openPlayerDetail('${player.id}')">${player.name}</h4>
+                                        <button onclick="toggleFavoritePlayer('${player.id}')" class="focus:outline-none text-yellow-400 transition"><i class="fa-solid fa-star text-xs"></i></button>
+                                    </div>
+                                    <p class="text-xs text-gray-400">${player.position} <span class="mx-1.5">•</span> <strong class="text-pitchGreen">${player.currentClub}</strong></p>
+                                </div>
+                            </div>
+
+                            <!-- Market Value Badge -->
+                            <div class="bg-pitchGreen/10 border border-pitchGreen/30 px-3 py-1.5 rounded-lg text-center">
+                                <span class="text-pitchGreen text-xs font-black uppercase tracking-tight">${player.marketValue}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        // Add Custom Rumor Handling
+        function openAddRumorModal() {
+            document.getElementById("add-rumor-modal").classList.remove("hidden");
+        }
+
+        function closeAddRumorModal() {
+            document.getElementById("add-rumor-modal").classList.add("hidden");
+            document.getElementById("add-rumor-form").reset();
+        }
+
+        function handleNewRumorSubmit(e) {
+            e.preventDefault();
+            const pName = document.getElementById("form-player").value;
+            const fee = document.getElementById("form-fee").value;
+            const from = document.getElementById("form-from").value;
+            const to = document.getElementById("form-to").value;
+            const src = document.getElementById("form-source").value;
+            const like = parseInt(document.getElementById("form-likelihood").value);
+            const desc = document.getElementById("form-description").value;
+
+            // Find or create player id
+            let matchedPlayer = db.players.find(p => p.name.toLowerCase().includes(pName.toLowerCase()));
+            let pId = matchedPlayer ? matchedPlayer.id : "custom_p_" + Date.now();
+
+            if (!matchedPlayer) {
+                // Insert a dummy player for consistency
+                const newPlayerObj = {
+                    id: pId,
+                    name: pName,
+                    age: 24,
+                    position: "Forvet",
+                    currentClub: from,
+                    nationality: "Türkiye",
+                    marketValue: fee,
+                    marketValueAmount: 15.0,
+                    goals: 6,
+                    assists: 3,
+                    matchesPlayed: 18,
+                    contractUntil: "2027",
+                    rating: 7.5,
+                    clubColor: "#4CAF50",
+                    isFavorite: false
+                };
+                db.players.push(newPlayerObj);
+            }
+
+            const newRumor = {
+                id: "custom_r_" + Date.now(),
+                playerName: pName,
+                playerId: pId,
+                fromClub: from,
+                toClub: to,
+                estimatedFee: fee,
+                likelihood: like,
+                description: desc,
+                source: src,
+                upvotes: 1,
+                downvotes: 0,
+                dateStr: "Şimdi",
+                isHot: like >= 75
+            };
+
+            db.rumors.unshift(newRumor);
+
+            // Add Notification
+            const newNotif = {
+                id: Date.now(),
+                title: "Yeni Transfer Fısıltısı Yayınlandı!",
+                message: `${pName} transfer söylentisi sisteme kaydedildi: ${from} ➡️ ${to}. Olasılık: %${like}`,
+                timestamp: Date.now()
+            };
+            db.notifications.unshift(newNotif);
+
+            saveDb();
+            renderNotifications();
+            renderActiveTab();
+            closeAddRumorModal();
+
+            // Highlight Notification Badge
+            const badge = document.getElementById("notification-badge");
+            badge.classList.remove("hidden");
+            badge.innerText = db.notifications.length;
+        }
+
+        // Voting system for rumors
+        function voteRumor(id, type) {
+            const rumor = db.rumors.find(r => r.id === id);
+            if (rumor) {
+                if (type === 'up') rumor.upvotes += 1;
+                else rumor.downvotes += 1;
+                saveDb();
+                renderActiveTab();
+            }
+        }
+
+        // Toggle Favorite status
+        function toggleFavoritePlayer(pId) {
+            const player = db.players.find(p => p.id === pId);
+            if (player) {
+                player.isFavorite = !player.isFavorite;
+                
+                // Add system notification for favoriting action
+                const notifTitle = player.isFavorite ? `Favori Eklendi: ${player.name}` : `Favori Çıkarıldı: ${player.name}`;
+                const notifMsg = player.isFavorite 
+                    ? `${player.name} artık yakın takibinizde! Bu oyuncuyla ilgili sıcak transfer söylentileri ve piyasa güncellemelerini anında alacaksınız.`
+                    : `${player.name} favori listenizden çıkarıldı.`;
+
+                db.notifications.unshift({
+                    id: Date.now(),
+                    title: notifTitle,
+                    message: notifMsg,
+                    timestamp: Date.now()
+                });
+
+                saveDb();
+                renderNotifications();
+                renderActiveTab();
+
+                // Highlight Notification Badge
+                const badge = document.getElementById("notification-badge");
+                badge.classList.remove("hidden");
+                badge.innerText = db.notifications.length;
+            }
+        }
+
+        // Live Scout AI Engine Simulation (Robust, detailed local mock analysis mirroring the Kotlin logic)
+        function triggerAiScoutOnRumor(rumorId) {
+            const rumor = db.rumors.find(r => r.id === rumorId);
+            const player = db.players.find(p => p.id === rumor.playerId) || {
+                name: rumor.playerName,
+                age: 25,
+                position: "Oyuncu",
+                currentClub: rumor.fromClub,
+                nationality: "Bilinmiyor",
+                marketValue: rumor.estimatedFee,
+                rating: 7.5,
+                goals: 5,
+                assists: 3,
+                matchesPlayed: 14,
+                contractUntil: "2027",
+                clubColor: "#4CAF50"
+            };
+
+            openPlayerDetail(player.id);
+            
+            // Show Loader on AI Section in Modal
+            const aiBox = document.getElementById("ai-report-box");
+            const aiContent = document.getElementById("ai-report-content");
+            aiBox.classList.remove("hidden");
+            aiContent.innerHTML = `
+                <div class="flex items-center space-x-3 text-pitchGreen">
+                    <i class="fa-solid fa-spinner animate-spin"></i>
+                    <span>AI Scout Analiz Raporu hazırlanıyor, veriler analiz ediliyor...</span>
+                </div>
+            `;
+
+            setTimeout(() => {
+                const calculatedScore = ((player.rating + (rumor.likelihood / 50.0)) / 1.1).toFixed(1);
+                aiContent.innerHTML = `
+                    <div class="space-y-3">
+                        <div>
+                            <strong class="text-white text-[13px] block">1. TAKTİKSEL UYUM VE ROL</strong>
+                            <p class="text-gray-400 mt-1">${player.name}, ${player.position} mevkisindeki üstün yetenekleri ve hücum liderliği ile ${rumor.toClub} takımının taktik düzenine tam uyum sağlayacaktır. Bu sezon sergilediği ${player.goals} gol ve ${player.assists} asistlik yüksek skor katkısı takımın hücum etkinliğini doğrudan artıracaktır.</p>
+                        </div>
+                        <div>
+                            <strong class="text-white text-[13px] block">2. FİNANSAL DEĞERLENDİRME</strong>
+                            <p class="text-gray-400 mt-1">Oyuncunun ${player.marketValue} piyasa değerine kıyasla söylentilerdeki ${rumor.estimatedFee} bonservis bedeli piyasa dinamikleri göz önüne alındığında oldukça makuldür. Bu düzeyde bir yıldız yatırımı uzun vadeli sportif başarı kazandıracaktır.</p>
+                        </div>
+                        <div class="bg-pitchBg p-3 rounded-lg border border-pitchBorder flex justify-between items-center">
+                            <div>
+                                <strong class="text-white text-xs block uppercase">Şef Scout Kararı</strong>
+                                <span class="text-pitchGreen font-extrabold text-sm">KESİNLİKLE TRANSFER EDİLMELİ</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-gray-500 block uppercase font-bold">Transfer Puanı</span>
+                                <strong class="text-yellow-400 text-lg font-black">${calculatedScore} / 10</strong>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }, 1000);
+        }
+
+        // Open Detailed Player Profile Modal
+        function openPlayerDetail(playerId) {
+            const player = db.players.find(p => p.id === playerId);
+            if (!player) return;
+
+            document.getElementById("detail-name").innerText = player.name;
+            document.getElementById("detail-position").innerText = player.position;
+            document.getElementById("detail-club").innerText = player.currentClub;
+            document.getElementById("detail-market-value").innerText = player.marketValue;
+            document.getElementById("detail-age-nat").innerText = `${player.age} / ${player.nationality}`;
+            document.getElementById("detail-matches").innerText = `${player.matchesPlayed} Maç (${player.rating}/10)`;
+            document.getElementById("detail-goals-assists").innerText = `${player.goals} Gol - ${player.assists} Asist`;
+            document.getElementById("detail-contract").innerText = player.contractUntil;
+
+            const clubAvatar = document.getElementById("detail-club-avatar");
+            clubAvatar.style.backgroundColor = player.clubColor;
+            clubAvatar.innerText = player.name.charAt(0);
+
+            // Set favorite button active/inactive style
+            const favBtn = document.getElementById("detail-favorite-btn");
+            favBtn.innerHTML = player.isFavorite ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>';
+            favBtn.onclick = () => {
+                toggleFavoritePlayer(player.id);
+                openPlayerDetail(player.id); // re-render
+            };
+
+            // Associate rumors with this player inside the modal
+            const associatedRumors = db.rumors.filter(r => r.playerId === player.id);
+            const rContainer = document.getElementById("detail-rumors-container");
+            rContainer.innerHTML = "";
+
+            if (associatedRumors.length === 0) {
+                rContainer.innerHTML = `<p class="text-xs text-gray-500 italic">Bu oyuncu için şu anda aktif bir dış söylenti kaydı bulunmuyor.</p>`;
+            } else {
+                associatedRumors.forEach(r => {
+                    rContainer.innerHTML += `
+                        <div class="bg-[#0A0F0D] border border-pitchBorder p-3.5 rounded-xl space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs text-gray-400"><i class="fa-solid fa-shuffle text-pitchGreen mr-1.5"></i> Hedef Kulüp: <strong class="text-pitchGreen">${r.toClub}</strong></span>
+                                <span class="text-xs font-bold text-yellow-400">%${r.likelihood} Olasılık</span>
+                            </div>
+                            <p class="text-xs text-gray-400 leading-relaxed">${r.description}</p>
+                        </div>
+                    `;
+                });
+            }
+
+            // Hide AI report box by default until loaded
+            document.getElementById("ai-report-box").classList.add("hidden");
+
+            // Open modal
+            document.getElementById("player-detail-modal").classList.remove("hidden");
+        }
+
+        function closePlayerDetail() {
+            document.getElementById("player-detail-modal").classList.add("hidden");
+        }
+
+        // Notifications UI List Render
+        function renderNotifications() {
+            const nList = document.getElementById("notifications-list");
+            nList.innerHTML = "";
+
+            if (db.notifications.length === 0) {
+                nList.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">Kayıtlı bildirim bulunmamaktadır.</p>`;
+                return;
+            }
+
+            db.notifications.forEach(notif => {
+                nList.innerHTML += `
+                    <div class="bg-pitchBg p-3 rounded-xl border border-pitchBorder space-y-1">
+                        <h5 class="text-xs font-bold text-pitchGreen">${notif.title}</h5>
+                        <p class="text-[11px] text-gray-300 leading-relaxed">${notif.message}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function clearNotifications() {
+            db.notifications = [];
+            saveDb();
+            renderNotifications();
+            document.getElementById("notification-badge").classList.add("hidden");
+        }
+    </script>
+</body>
+</html>
